@@ -137,7 +137,8 @@ class OrcaRuntimeService extends OrcaRuntimeWithRelayHostNotices {
           (this.authoritativeWindowId !== null &&
             this.authoritativeWindowId !== HEADLESS_RUNTIME_WINDOW_ID &&
             this.store?.getUI?.().sidebarOpen !== false),
-        hostLabelOverrides: () => getHostDisplayLabelOverrides(this.requireStore().getSettings())
+        hostLabelOverrides: () => getHostDisplayLabelOverrides(this.requireStore().getSettings()),
+        getWorkspaceSession: (hostId) => this.getWorkspaceSessionForHost(hostId)
       })
     : null
   // The phone's page shell loads no https image, so it draws repo icons from these.

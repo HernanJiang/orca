@@ -34,11 +34,12 @@ export function stampDesktopSidebarView(
   )
   const active =
     typeof row.worktreeId === 'string' && sessionActivity.has(worktreeIdentityKey(row.worktreeId))
-  if (!otherClient && !active) {
+  if (!otherClient && !active && !row.sleptChatSessions) {
     return row
   }
+  const { sleptChatSessions: _sleep, ...phoneRow } = row
   return {
-    ...row,
+    ...phoneRow,
     ...(otherClient ? { desktopOtherClient: true } : {}),
     ...(active ? { hasHostSidebarActivity: true } : {})
   }

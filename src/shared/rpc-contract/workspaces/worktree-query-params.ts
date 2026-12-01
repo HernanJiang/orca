@@ -9,6 +9,10 @@ import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/r
 import type { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace-linked-item-schema'
 import type { TaskSourceContextSchema } from '../../work-items/task-source-context-schema'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../../workspace-attachments/workspace-linked-item-source-context'
+import {
+  MAX_WORKTREE_CHAT_STATUS_IDS,
+  WorktreeChatStatusIdSchema
+} from '../../workspace-session/workspace-slept-chat-status'
 
 export const OptionalExecutionHostId = lazyZodSchema(() =>
   z
@@ -101,7 +105,11 @@ export const WorktreePsParams = lazyZodSchema(() =>
     acceptRowDelta: z.literal(true).optional(),
     supportsWorktreeVisibilitySourceDefaults: z.literal(true).optional(),
     // Opt-in: wait lookups read screens and probe PTYs, too costly for pollers; older hosts omit agentWait.
-    includeAgentWait: z.literal(true).optional()
+    includeAgentWait: z.literal(true).optional(),
+    chatSleepStatusIds: z
+      .array(WorktreeChatStatusIdSchema)
+      .max(MAX_WORKTREE_CHAT_STATUS_IDS)
+      .optional()
   })
 )
 

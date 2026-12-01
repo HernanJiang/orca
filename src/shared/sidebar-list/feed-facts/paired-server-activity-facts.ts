@@ -5,6 +5,7 @@ import {
 } from '../../execution-host/execution-host'
 import type { WorkspaceSessionState } from '../../workspace-session/workspace-session-state-types'
 import { getWorkspaceSessionTabActivity } from '../../workspace-session/workspace-session-tab-activity'
+import { readSleptChatStatus } from '../../workspace-session/workspace-slept-chat-status'
 import {
   composeWorktreeHostIdentity,
   type HostScopedWorktreeKey
@@ -31,7 +32,7 @@ export function buildPairedServerActivityFacts(
       continue
     }
     const hostId = toRuntimeExecutionHostId(parsed.environmentId)
-    const tabs = getWorkspaceSessionTabActivity(sessionOf(hostId))
+    const tabs = getWorkspaceSessionTabActivity(sessionOf(hostId), readSleptChatStatus(server.rows))
     const browser = new Set([...tabs.browser].map(worktreeIdentityKey))
     const structuredChat = new Set([...tabs.structuredChat].map(worktreeIdentityKey))
     for (const row of server.rows) {

@@ -13,6 +13,7 @@ import { getPairedDeviceIdsByEnvironment } from '../../../shared/workspace-view/
 import { stampDesktopSidebarView, stampRecipeEnvironment } from './mobile-relay-row-stamping'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 import { getWorkspaceSessionTabActivityIds } from '../../../shared/workspace-session/workspace-session-tab-activity'
+import { readSleptChatStatus } from '../../../shared/workspace-session/workspace-slept-chat-status'
 import { worktreeIdentityKey } from '../../../shared/worktree/id'
 import { SERVER_FETCH_TIMEOUT_MS } from './server-worktree-fetch'
 import { normalizePairedServerRow } from '../../../shared/sidebar-list/feed-facts/paired-server-rows'
@@ -277,7 +278,8 @@ export class MobileRelayHostCatalog {
     const sessionActivity = new Set(
       [
         ...getWorkspaceSessionTabActivityIds(
-          this.options.getWorkspaceSession(toRuntimeExecutionHostId(host.environmentId))
+          this.options.getWorkspaceSession(toRuntimeExecutionHostId(host.environmentId)),
+          readSleptChatStatus(rows)
         )
       ].map(worktreeIdentityKey)
     )

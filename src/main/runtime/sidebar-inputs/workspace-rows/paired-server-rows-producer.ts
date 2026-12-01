@@ -18,9 +18,8 @@ import {
 } from '../../mobile-desktop-relay/mobile-relay-host-descriptions'
 import type { ServerWorktreeRows } from '../../mobile-desktop-relay/mobile-relay-host-catalog'
 import {
-  SERVER_WORKTREE_LIMIT,
-  WorktreePsReplySchema,
-  stampServerWorktreeRows
+  fetchPairedServerWorktreeRows,
+  type PairedWorkspaceSessionLookup
 } from '../../mobile-desktop-relay/server-worktree-fetch'
 import type { PairedServerCatalog } from '../../../../shared/sidebar-list/catalog/sidebar-project-catalog'
 import { fetchPairedServerCatalog } from '../../../../shared/sidebar-list/catalog/paired-server-catalog'
@@ -44,6 +43,7 @@ export class PairedServerRowsProducer implements ServerWorktreeRows {
     private readonly options: {
       hasDemand: () => boolean
       hostLabelOverrides: () => ReadonlyMap<ExecutionHostId, string>
+      getWorkspaceSession: PairedWorkspaceSessionLookup
     }
   ) {}
 
@@ -287,26 +287,25 @@ export class PairedServerRowsProducer implements ServerWorktreeRows {
   }
 
   private async fetch(hosts: MobileDesktopRelayHosts, entry: ServerEntry): Promise<void> {
-    const { contactGeneration } = entry
+    const { contactGeneration, environmentId } = entry
+    const { getWorkspaceSession } = this.options
     const call = async (method: string, params?: unknown) =>
-      hosts.call({ environmentId: entry.environmentId }, method, params, {
+      hosts.call({ environmentId }, method, params, {
         // Readers consume cached rows, so use the normal transport deadline to accept slow answers while bounding hung calls.
         expected: entry.identity
       })
     // Only on contact, ready, a replay or reposChanged, which every catalog write announces.
     const readCatalog = entry.catalogStale
     entry.catalogStale = false
-    const [response, catalog] = await Promise.all([
-      call('worktree.ps', {
-        limit: SERVER_WORKTREE_LIMIT,
-        supportsWorktreeVisibilitySourceDefaults: true
-      }).catch(() => null), // An unreachable server keeps its last rows.
+    const rows = fetchPairedServerWorktreeRows(environmentId, call, getWorkspaceSession)
+    const [worktrees, catalog] = await Promise.all([
+      rows.catch(() => null), // An unreachable server keeps its last rows.
       readCatalog
-        ? fetchPairedServerCatalog(entry.environmentId, call, entry.catalog).catch(() => null)
+        ? fetchPairedServerCatalog(environmentId, call, entry.catalog).catch(() => null)
         : null
     ])
     // Discard replies from pairings replaced or removed while fetching.
-    if (this.servers.get(entry.environmentId) !== entry) {
+    if (this.servers.get(environmentId) !== entry) {
       return
     }
     if (catalog) {
@@ -315,12 +314,11 @@ export class PairedServerRowsProducer implements ServerWorktreeRows {
     } else if (readCatalog) {
       entry.catalogStale = true
     }
-    const reply = response?.ok ? WorktreePsReplySchema.safeParse(response.result) : null
-    if (!reply?.success) {
+    if (!worktrees) {
       this.unconfirm(entry)
       return
     }
-    entry.rows = stampServerWorktreeRows(entry.environmentId, reply.data.worktrees)
+    entry.rows = worktrees
     // An answer from before a contact gap may keep its rows, but cannot vouch for them now.
     entry.confirmed = entry.inContact && entry.contactGeneration === contactGeneration
     // Every answer moves the revision: rows carry activity that changes without a catalog event.

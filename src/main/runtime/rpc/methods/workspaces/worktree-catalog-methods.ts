@@ -6,6 +6,7 @@ import {
   WorktreeCatalogRowHashes
 } from '../../workspace-client-views/worktree-catalog-snapshot'
 import { coarsenWorktreePsActivity } from '../../workspace-client-views/worktree-ps-coarse-activity'
+import { projectWorktreePsSleptChatSessions } from '../../workspace-client-views/worktree-ps-slept-chat-sessions'
 import { markWorktreePsOtherClientRows } from '../../workspace-client-views/worktree-ps-other-client-marks'
 import { supportsWorktreeVisibilitySourceDefaults } from '../../workspace-client-views/worktree-visibility-client-capability'
 import {
@@ -28,20 +29,23 @@ export const WORKTREE_CATALOG_METHODS = [
     params: WorktreePsParams,
     handler: async (params, context) => {
       const pendingAtScan = snapshotPendingWorktreeRemovals()
-      const result = markWorktreePsOtherClientRows(
-        projectWorktreePsRemovals(
-          await context.runtime.getWorktreePs(
-            params.limit,
-            supportsWorktreeVisibilitySourceDefaults(
-              context,
-              params.supportsWorktreeVisibilitySourceDefaults
+      const result = projectWorktreePsSleptChatSessions(
+        markWorktreePsOtherClientRows(
+          projectWorktreePsRemovals(
+            await context.runtime.getWorktreePs(
+              params.limit,
+              supportsWorktreeVisibilitySourceDefaults(
+                context,
+                params.supportsWorktreeVisibilitySourceDefaults
+              ),
+              params.includeAgentWait === true
             ),
-            params.includeAgentWait === true
+            context,
+            pendingAtScan
           ),
-          context,
-          pendingAtScan
+          context
         ),
-        context
+        params.chatSleepStatusIds
       )
       // Why: legacy callers keep exact activity; only snapshot pollers are coarsened.
       if (params.afterSnapshotId === undefined && params.acceptRowDelta !== true) {

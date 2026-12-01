@@ -28,6 +28,7 @@ import {
   WorkspaceRowSchema
 } from './workspace-rows'
 import { HostReportedActivitySchema, type HostReportedActivity } from './workspace-activity-facts'
+import { WorktreeSleptChatSessionsSchema } from '../../workspace-session/workspace-slept-chat-status'
 
 /** One paired-server workspace as the sidebar lists it, keyed by its host-qualified id. */
 const PairedServerWorkspaceRowSchema = lazyZodSchema(() =>
@@ -70,6 +71,7 @@ const PairedServerWorkspaceRowSchema = lazyZodSchema(() =>
     .extend({
       /** The server's own terminals and agents there; older desktops omit it. */
       activity: HostReportedActivitySchema.optional().catch(undefined),
+      sleptChatSessions: WorktreeSleptChatSessionsSchema.optional().catch(undefined),
       crossStoreParent: CrossStoreParentRecordSchema,
       workspaceLineage: WorkspaceLineageEdgeSchema,
       /** An older server's edge without instance ids; only the phone accepts it, as before. */
@@ -220,6 +222,7 @@ const ServerWorktreePsRowSchema = lazyZodSchema(() =>
     unverifiableTerminalCount: z.number().optional().catch(undefined),
     status: z.string().optional().catch(undefined),
     workingMode: z.string().optional().catch(undefined),
+    sleptChatSessions: WorktreeSleptChatSessionsSchema.optional().catch(undefined),
     crossStoreParent: CrossStoreParentRecordSchema,
     workspaceLineage: WorkspaceLineageEdgeSchema
   })

@@ -137,7 +137,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     this.mobileRelayHostCatalog = hosts
       ? new MobileRelayHostCatalog({
           hosts,
-          serverRows: pairedServerRows ?? new OnDemandServerWorktreeRows(hosts),
+          serverRows:
+            pairedServerRows ??
+            new OnDemandServerWorktreeRows(hosts, (hostId) =>
+              this.runtime.getWorkspaceSessionForHost(hostId)
+            ),
           hostLabelOverrides: () =>
             getHostDisplayLabelOverrides(this.runtime.requireStore().getSettings()),
           getWorkspaceSession: (hostId) => this.runtime.getWorkspaceSessionForHost(hostId),

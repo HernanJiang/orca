@@ -93,6 +93,8 @@ export type RuntimeWorktreePsSummary = {
   isArchived: boolean
   isMainWorktree: boolean
   hasHostSidebarActivity: boolean
+  /** Sleep marks for requested desktop chat tabs owned by this server. */
+  sleptChatSessions?: Record<string, number>
   worktreeInstanceId?: string
   lineageWorktreeInstanceId?: string
   parentWorktreeInstanceId?: string
